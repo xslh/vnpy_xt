@@ -53,6 +53,8 @@ from vnpy.trader.utility import (
 
 from .xt_config import VIP_ADDRESS_LIST, LISTEN_PORT
 
+from pathlib import Path
+
 
 # 交易所映射
 EXCHANGE_VT2XT: dict[Exchange, str] = {
@@ -127,7 +129,6 @@ class XtGateway(BaseGateway):
     """
 
     default_name: str = "XT"
-
     default_setting: dict[str, Any] = {
         "token": "",
         "股票市场": ["是", "否"],
@@ -174,8 +175,15 @@ class XtGateway(BaseGateway):
 
         self.trading = setting["仿真交易"] == "是"
         if self.trading:
-            path: str = setting["QMT路径"] + "\\userdata"
+            #path: str = setting["QMT路径"] + "\\userdata"
+            if setting["QMT路径"] == "":
+                data_path:str = xtdata.get_data_dir()
+                path: str = str(Path(data_path).parent)
+            else:
+                path: str = setting["QMT路径"] + "\\userdata_mini"
 
+            # if setting["资金账号"] == "":
+                
             accountid: str = setting["资金账号"]
 
             if setting["账号类型"] == "股票":
@@ -359,7 +367,7 @@ class XtMdApi:
             return
 
         try:
-            self.init_xtdc()
+            # self.init_xtdc()
 
             # 尝试查询合约信息，确认连接成功
             xtdata.get_instrument_detail("000001.SZ")
